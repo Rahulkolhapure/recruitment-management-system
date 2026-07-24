@@ -17,7 +17,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [AuthController::class, 'profile']);
 
     Route::post('/companies', [CompanyController::class, 'store']);
-    
+
+    Route::get('/companies', [CompanyController::class, 'index']);
+
 });
 
 Route::get('/user', function (Request $request) {

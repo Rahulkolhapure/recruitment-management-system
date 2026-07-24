@@ -7,12 +7,23 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCompanyRequest;
 use App\Services\CompanyService;
 use Illuminate\Http\JsonResponse;
+use App\Http\Resources\CompanyResource;
+use Illuminate\Http\Request;
 
 class CompanyController extends Controller
 {
     public function __construct(
         private CompanyService $companyService
     ) {}
+
+    public function index(Request $request)
+    {
+        $companies = $this->companyService->getAll(
+            $request->all()
+        );
+
+        return CompanyResource::collection($companies);
+    }
 
     public function store(StoreCompanyRequest $request): JsonResponse
     {        

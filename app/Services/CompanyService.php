@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\DTO\CompanyData;
 use App\Models\Company;
-
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 class CompanyService
 {
     public function create(CompanyData $data): Company
@@ -27,5 +27,22 @@ class CompanyService
             'pincode' => $data->pincode,
             'status' => $data->status,
         ]);
+    }
+
+    public function getAll(array $filters): LengthAwarePaginator
+    {
+        return Company::query()
+        ->when(
+            $filters['search'] ?? null,
+            fn ($query, $search) =>
+                $query->where('company_name', 'like', "%{$search}%")
+        )
+        ->orderBy(
+            $filters['sort'] ?? 'id',
+            $filters['direction'] ?? 'desc'
+        )
+        ->paginate(
+            $filters['per_page'] ?? 10
+        );
     }
 }
