@@ -15,12 +15,10 @@ class CompanyController extends Controller
     ) {}
 
     public function store(StoreCompanyRequest $request): JsonResponse
-    {
-        // TODO: Replace with authenticated user after Sanctum is implemented
-        // $userId = Auth::id();
+    {        
         $dto = CompanyData::fromArray(
             $request->validated(),
-            auth()->id()
+            $request->user()->id
         );
 
         $company = $this->companyService->create($dto);
