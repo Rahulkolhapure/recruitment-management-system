@@ -9,6 +9,8 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Auth\Access\AuthorizationException;
+
 // use Throwable;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -55,6 +57,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 401);
             }
 
+            // if ($response->getStatusCode() === 403) {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => 'You are not authorized to perform this action.',
+            //     ], 403);
+            // }
+
+            // if ($response->getStatusCode() === 500) {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => 'Something went wrong.',
+            //     ], 500);
+            // }
+
             return $response;
-        });
+        });        
     })->create();
