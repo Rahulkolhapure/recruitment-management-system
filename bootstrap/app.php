@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -26,153 +27,118 @@ return Application::configure(basePath: dirname(__DIR__))
 
     ->withExceptions(function (Exceptions $exceptions): void {
 
-    $exceptions->shouldRenderJsonWhen(
-        fn (Request $request) => $request->is('api/*'),
-    );
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*'),
+        );
 
-    /*
-    |--------------------------------------------------------------------------
-    | Validation Exception (422)
-    |--------------------------------------------------------------------------
-    */
+        // Validation Exception (422)
+        $exceptions->render(function (
+            ValidationException $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-    $exceptions->render(function (
-        ValidationException $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
+            return ApiResponse::error(
+                'Validation failed.',
+                422,
+                $e->errors()
+            );
+        });
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation failed.',
-            'errors' => $e->errors(),
-        ], 422);
-    });
+        // Authentication Exception (401)
+        $exceptions->render(function (
+            AuthenticationException $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Authentication Exception (401)
-    |--------------------------------------------------------------------------
-    */
+            return ApiResponse::error(
+                'Unauthenticated.',
+                401
+            );
+        });
 
-    $exceptions->render(function (
-        AuthenticationException $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
+        // Authorization Exception (403)
+        $exceptions->render(function (
+            AuthorizationException $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Unauthenticated.',
-        ], 401);
-    });
+            return ApiResponse::error(
+                'You are not authorized to perform this action.',
+                403
+            );
+        });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Authorization Exception (403)
-    |--------------------------------------------------------------------------
-    */
+        // Model Not Found (404)
+        $exceptions->render(function (
+            ModelNotFoundException $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-    $exceptions->render(function (
-        AuthorizationException $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
+            return ApiResponse::error(
+                'Resource not found.',
+                404
+            );
+        });
 
-        return response()->json([
-            'success' => false,
-            'message' => 'You are not authorized to perform this action.',
-        ], 403);
-    });
+        // Route Not Found (404)
+        $exceptions->render(function (
+            NotFoundHttpException $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Model Not Found (404)
-    |--------------------------------------------------------------------------
-    */
+            return ApiResponse::error(
+                'Route not found.',
+                404
+            );
+        });
 
-    $exceptions->render(function (
-        ModelNotFoundException $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
+        // Method Not Allowed (405)
+        $exceptions->render(function (
+            MethodNotAllowedHttpException $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Resource not found.',
-        ], 404);
-    });
+            return ApiResponse::error(
+                'Method not allowed.',
+                405
+            );
+        });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Route Not Found (404)
-    |--------------------------------------------------------------------------
-    */
+        // Catch All (500)
+        $exceptions->render(function (
+            Throwable $e,
+            Request $request
+        ) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
 
-    $exceptions->render(function (
-        NotFoundHttpException $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
+            report($e);
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Route not found.',
-        ], 404);
-    });
+            return ApiResponse::error(
+                config('app.debug')
+                    ? $e->getMessage()
+                    : 'Something went wrong.',
+                500
+            );
+        });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Method Not Allowed (405)
-    |--------------------------------------------------------------------------
-    */
-
-    $exceptions->render(function (
-        MethodNotAllowedHttpException $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Method not allowed.',
-        ], 405);
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | Catch All Exceptions (500)
-    |--------------------------------------------------------------------------
-    */
-
-    $exceptions->render(function (
-        Throwable $e,
-        Request $request
-    ) {
-        if (! $request->is('api/*')) {
-            return null;
-        }
-
-        report($e);
-
-        return response()->json([
-            'success' => false,
-            'message' => config('app.debug')
-                ? $e->getMessage()
-                : 'Something went wrong.',
-        ], 500);
-    });
-
-})->create();
+    })->create();
