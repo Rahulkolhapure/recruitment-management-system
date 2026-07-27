@@ -20,6 +20,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/companies', [CompanyController::class, 'index']);
 
+    Route::get('/companies/{company}', [CompanyController::class, 'show']);
+
+    Route::put('/companies/{company}', [CompanyController::class, 'update']);
+
+    Route::delete('/companies/{company}', [CompanyController::class, 'destroy']);
+
 });
 
 Route::get('/user', function (Request $request) {

@@ -5,7 +5,7 @@ namespace App\DTO;
 class CompanyData
 {
     public function __construct(
-        public readonly int $userId,
+        public readonly ?int $userId,
         public readonly string $companyName,
         public readonly ?string $companyLogo,
         public readonly ?string $website,
@@ -23,7 +23,7 @@ class CompanyData
         public readonly bool $status,
     ) {}
 
-    public static function fromArray(array $data, int $userId): self
+    public static function fromArray(array $data, ?int $userId = null): self
     {
         return new self(
             userId: $userId,
