@@ -31,13 +31,16 @@ class CompanyController extends Controller
 
     public function show(Company $company): CompanyResource    {        
 
+        $this->authorize('view', $company);
+
         return new CompanyResource($company);
     }
 
     public function store(StoreCompanyRequest $request): JsonResponse
     {        
         $dto = CompanyData::fromArray(
-            $request->validated()           
+            $request->validated(),
+            $request->user()->id           
         );
 
         $company = $this->companyService->create($dto);
@@ -51,6 +54,8 @@ class CompanyController extends Controller
 
     public function update(UpdateCompanyRequest $request, Company $company): JsonResponse
     {
+        $this->authorize('update', $company);
+
         $dto = CompanyData::fromArray(
             $request->validated()
             // $company->created_by
@@ -60,7 +65,7 @@ class CompanyController extends Controller
             $company,
             $dto
         );
-              
+
         return $this->successResponse(new CompanyResource($company),
             'Company updated successfully.'
         );
@@ -68,6 +73,8 @@ class CompanyController extends Controller
 
     public function destroy(Company $company): JsonResponse
     {
+        $this->authorize('delete', $company);
+        
         $this->companyService->delete($company);
 
         return $this->successMessage(
