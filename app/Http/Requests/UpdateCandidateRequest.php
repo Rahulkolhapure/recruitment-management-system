@@ -21,8 +21,7 @@ class UpdateCandidateRequest extends FormRequest
             'email' => [
                 'required',
                 'email',
-                Rule::unique('candidates', 'email')
-                    ->ignore($this->candidate),
+                Rule::unique('candidates', 'email')->ignore($this->candidate),
             ],
 
             'phone' => ['nullable', 'string', 'max:20'],
@@ -40,7 +39,12 @@ class UpdateCandidateRequest extends FormRequest
             'current_location' => ['nullable', 'string', 'max:255'],
             'preferred_location' => ['nullable', 'string', 'max:255'],
 
-            'resume' => ['nullable', 'string'],
+            'resume' => [
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx',
+                'max:5120',
+            ],
 
             'summary' => ['nullable', 'string'],
 

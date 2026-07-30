@@ -36,6 +36,9 @@ class CandidateResource extends JsonResource
             'preferred_location' => $this->preferred_location,
 
             'resume' => $this->resume,
+            'resume_url' => $this->resume
+            ? asset('storage/' . $this->resume)
+            : null,
             'summary' => $this->summary,
 
             'status' => $this->status,

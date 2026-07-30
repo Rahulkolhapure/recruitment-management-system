@@ -1,6 +1,7 @@
 <?php
 
 namespace App\DTO;
+use Illuminate\Http\UploadedFile;
 
 class CandidateData
 {
@@ -18,7 +19,7 @@ class CandidateData
         public readonly ?int $noticePeriod,
         public readonly ?string $currentLocation,
         public readonly ?string $preferredLocation,
-        public readonly ?string $resume,
+        public readonly ?UploadedFile $resume,
         public readonly ?string $summary,
         public readonly string $status,
     ) {}

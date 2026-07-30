@@ -32,7 +32,12 @@ class StoreCandidateRequest extends FormRequest
             'current_location' => ['nullable', 'string', 'max:255'],
             'preferred_location' => ['nullable', 'string', 'max:255'],
 
-            'resume' => ['nullable', 'string'],
+            'resume' => [
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx',
+                'max:5120',
+            ],
 
             'summary' => ['nullable', 'string'],
 

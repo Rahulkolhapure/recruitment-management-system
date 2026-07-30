@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTO\CandidateData;
 use App\Models\Candidate;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 
 class CandidateService
 {
@@ -13,6 +14,15 @@ class CandidateService
      */
     public function create(CandidateData $data): Candidate
     {
+        $resumePath = null;
+
+        if ($data->resume) {
+            $resumePath = $data->resume->store(
+                'resumes',
+                'public'
+            );
+        }
+
         return Candidate::create([
             'created_by'          => $data->createdBy,
             'first_name'          => $data->firstName,
@@ -27,7 +37,7 @@ class CandidateService
             'notice_period'       => $data->noticePeriod,
             'current_location'    => $data->currentLocation,
             'preferred_location'  => $data->preferredLocation,
-            'resume'              => $data->resume,
+            'resume'              => $resumePath,
             'summary'             => $data->summary,
             'status'              => $data->status,
         ]);
@@ -70,10 +80,27 @@ class CandidateService
     /**
      * Update Candidate
      */
-    public function update(
-        Candidate $candidate,
-        CandidateData $data
-    ): Candidate {
+    public function update(Candidate $candidate,CandidateData $data): Candidate 
+    {
+
+        $resumePath = $candidate->resume;
+
+        if ($data->resume) {
+
+            if (
+                $candidate->resume &&
+                Storage::disk('public')->exists($candidate->resume)
+            ) {
+                Storage::disk('public')->delete(
+                    $candidate->resume
+                );
+            }
+
+            $resumePath = $data->resume->store(
+                'resumes',
+                'public'
+            );
+        }
 
         $candidate->update([
             'first_name'          => $data->firstName,
@@ -88,7 +115,7 @@ class CandidateService
             'notice_period'       => $data->noticePeriod,
             'current_location'    => $data->currentLocation,
             'preferred_location'  => $data->preferredLocation,
-            'resume'              => $data->resume,
+            'resume'              => $resumePath,
             'summary'             => $data->summary,
             'status'              => $data->status,
         ]);
@@ -101,6 +128,15 @@ class CandidateService
      */
     public function delete(Candidate $candidate): void
     {
+        if (
+            $candidate->resume &&
+            Storage::disk('public')->exists($candidate->resume)
+        ) {
+            Storage::disk('public')->delete(
+                $candidate->resume
+            );
+        }
+
         $candidate->delete();
     }
 }
