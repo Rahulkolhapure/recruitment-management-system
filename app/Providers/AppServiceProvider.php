@@ -8,6 +8,8 @@ use App\Policies\CandidatePolicy;
 use App\Policies\CompanyPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use App\Models\Job;
+use App\Policies\JobPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Candidate::class,
             CandidatePolicy::class
+        );
+
+        Gate::policy(
+            Job::class,
+            JobPolicy::class
         );
     }
 }

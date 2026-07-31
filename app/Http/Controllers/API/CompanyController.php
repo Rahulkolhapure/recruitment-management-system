@@ -16,9 +16,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CompanyController extends Controller
 {
-    public function __construct(
-        private CompanyService $companyService
-    ) {}
+    public function __construct(private CompanyService $companyService) {
+        $this->authorizeResource(Company::class, 'company');
+    }
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -29,9 +29,7 @@ class CompanyController extends Controller
         return CompanyResource::collection($companies);
     }
 
-    public function show(Company $company): CompanyResource    {        
-
-        $this->authorize('view', $company);
+    public function show(Company $company): CompanyResource    {      
 
         return new CompanyResource($company);
     }
@@ -54,8 +52,6 @@ class CompanyController extends Controller
 
     public function update(UpdateCompanyRequest $request, Company $company): JsonResponse
     {
-        $this->authorize('update', $company);
-
         $dto = CompanyData::fromArray(
             $request->validated()
             // $company->created_by
@@ -73,8 +69,6 @@ class CompanyController extends Controller
 
     public function destroy(Company $company): JsonResponse
     {
-        $this->authorize('delete', $company);
-        
         $this->companyService->delete($company);
 
         return $this->successMessage(

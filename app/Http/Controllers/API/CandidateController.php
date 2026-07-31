@@ -16,13 +16,13 @@ use Illuminate\Http\JsonResponse;
 class CandidateController extends Controller
 {
     public function __construct(
-        private CandidateService $candidateService
-    ) {}
+    private CandidateService $candidateService
+    ) {
+        $this->authorizeResource(Candidate::class, 'candidate');
+    }
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('viewAny', Candidate::class);
-
         $candidates = $this->candidateService->getAll(
             $request->all()
         );
@@ -32,15 +32,11 @@ class CandidateController extends Controller
 
     public function show(Candidate $candidate): CandidateResource
     {
-        $this->authorize('view', $candidate);
-
         return new CandidateResource($candidate);
     }
 
     public function store(StoreCandidateRequest $request): JsonResponse
     {
-        $this->authorize('create', Candidate::class);
-
         $dto = CandidateData::fromArray(
             $request->validated(),
             $request->user()->id
@@ -62,8 +58,6 @@ class CandidateController extends Controller
         Candidate $candidate
     ): CandidateResource {
 
-        $this->authorize('update', $candidate);
-
         $dto = CandidateData::fromArray(
             $request->validated(),
             $candidate->created_by
@@ -83,8 +77,6 @@ class CandidateController extends Controller
 
     public function destroy(Candidate $candidate): JsonResponse
     {
-        $this->authorize('delete', $candidate);
-
         $this->candidateService->delete($candidate);
 
         return response()->json([
