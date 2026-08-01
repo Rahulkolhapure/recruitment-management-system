@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use App\Models\Job;
 use App\Policies\JobPolicy;
-
+use App\Models\JobApplication;
+use App\Policies\JobApplicationPolicy;
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -33,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             Job::class,
             JobPolicy::class
+        );
+
+        Gate::policy(
+            JobApplication::class,
+            JobApplicationPolicy::class
         );
     }
 }
