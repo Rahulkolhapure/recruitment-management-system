@@ -12,6 +12,8 @@ use App\Models\Job;
 use App\Policies\JobPolicy;
 use App\Models\JobApplication;
 use App\Policies\JobApplicationPolicy;
+use App\Models\Interview;
+use App\Policies\InterviewPolicy;
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -39,6 +41,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(
             JobApplication::class,
             JobApplicationPolicy::class
+        );
+
+        Gate::policy(
+            Interview::class,
+            InterviewPolicy::class
         );
     }
 }
