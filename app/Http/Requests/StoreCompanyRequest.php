@@ -21,7 +21,7 @@ class StoreCompanyRequest extends FormRequest
     {
         return [
             'company_name' => 'required|string|max:255',
-            'company_logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'company_logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'website' => 'nullable|url|max:255',
             'industry' => 'nullable|string|max:100',
             'company_size' => 'nullable|string|max:100',

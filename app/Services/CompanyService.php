@@ -5,14 +5,25 @@ namespace App\Services;
 use App\DTO\CompanyData;
 use App\Models\Company;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 class CompanyService
 {
     public function create(CompanyData $data): Company
     {
+        $companyLogo = null;
+
+        if ($data->companyLogo instanceof UploadedFile) {
+            $companyLogo = $data->companyLogo->store(
+                'company-logos',
+                'public'
+            );
+        }
+
         return Company::create([
             'user_id' => $data->userId ?? auth()->id(),
             'company_name' => $data->companyName,
-            'company_logo' => $data->companyLogo,
+            'company_logo' => $companyLogo,
             'website' => $data->website,
             'industry' => $data->industry,
             'company_size' => $data->companySize,
@@ -53,9 +64,8 @@ class CompanyService
 
     public function update(Company $company, CompanyData $data): Company
     {
-        $company->fill([
+        $updateData = [
             'company_name' => $data->companyName,
-            'company_logo' => $data->companyLogo,
             'website'      => $data->website,
             'industry'     => $data->industry,
             'company_size' => $data->companySize,
@@ -69,7 +79,25 @@ class CompanyService
             'address'      => $data->address,
             'pincode'      => $data->pincode,
             'status'       => $data->status,
-        ]);
+        ];
+
+        if ($data->companyLogo instanceof UploadedFile) {
+
+            // Delete old logo
+            if ($company->company_logo) {
+                Storage::disk('public')->delete(
+                    $company->company_logo
+                );
+            }
+
+            // Store new logo
+            $updateData['company_logo'] = $data->companyLogo->store(
+                'company-logos',
+                'public'
+            );
+        }
+
+        $company->fill($updateData);
 
         $company->save();
 
@@ -78,6 +106,13 @@ class CompanyService
 
     public function delete(Company $company): void
     {
+        // Delete logo when company is deleted
+        if ($company->company_logo) {
+            Storage::disk('public')->delete(
+                $company->company_logo
+            );
+        }
+        
         $company->delete();
     }
 }

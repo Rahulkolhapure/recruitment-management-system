@@ -10,11 +10,15 @@ use App\Http\Requests\RegisterRequest;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-
+use App\DTO\ProfileData;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Resources\UserResource;
+use App\Services\UserService;
 class AuthController extends Controller
 {
     public function __construct(
-        private AuthService $authService
+        private AuthService $authService,
+        private UserService $userService
     ) {}
 
     /**
@@ -72,4 +76,26 @@ class AuthController extends Controller
             'data' => $request->user(),
         ]);
     }
+
+    /**
+     * Update Logged-in User Profile
+     */
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse {
+
+            $user = $request->user();
+
+            $dto = ProfileData::fromArray(
+                $request->validated()
+            );
+
+            $user = $this->userService->updateProfile(
+                $user,
+                $dto
+            );
+
+            return $this->successResponse(
+                new UserResource($user),
+                'Profile updated successfully.'
+            );
+        }
 }

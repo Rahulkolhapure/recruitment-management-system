@@ -1,13 +1,14 @@
 <?php
 
 namespace App\DTO;
+use Illuminate\Http\UploadedFile;
 
 class CompanyData
 {
     public function __construct(
         public readonly ?int $userId,
         public readonly string $companyName,
-        public readonly ?string $companyLogo,
+        public readonly string|UploadedFile|null $companyLogo,
         public readonly ?string $website,
         public readonly ?string $industry,
         public readonly ?string $companySize,

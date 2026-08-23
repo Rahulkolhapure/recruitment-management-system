@@ -18,7 +18,10 @@ class JobApplicationController extends Controller
     public function __construct(
         private JobApplicationService $jobApplicationService
     ) {
-        $this->authorizeResource(JobApplication::class, 'jobApplication');
+        $this->authorizeResource(
+            JobApplication::class,
+            'job_application'
+        );
     }
 
     public function index(
